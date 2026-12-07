@@ -1538,12 +1538,13 @@ pub fn apply_mobile_defaults(tier: crate::system_stats::Tier, s: &mut crate::set
     use crate::system_stats::Tier;
     let high = tier == Tier::High;
     s.max_fps = 60;
+    // LD Launcher: smooth first — shorter view distances than Starling's.
     s.render_distance = match tier {
-        Tier::High => 10,
-        Tier::Mid => 8,
-        Tier::Low => 6,
+        Tier::High => 8,
+        Tier::Mid => 6,
+        Tier::Low => 4,
     };
-    s.simulation_distance = if high { 8 } else { 6 };
+    s.simulation_distance = if high { 6 } else { 4 };
     s.clouds = if high { "fast" } else { "false" }.into();
     s.particles = if high { 1 } else { 2 };
     s.entity_shadows = high;
@@ -1575,6 +1576,11 @@ pub fn apply_mobile_defaults(tier: crate::system_stats::Tier, s: &mut crate::set
     // Leaf faces behind two leaf layers go, the crowns look the same: render distance 8 with
     // LOD distance 128 at Mobile went from 18.7 to 15.5 ms of GPU on the same phone.
     g.leaf_culling = LeafCullingMode::Hidden;
+    // LD Launcher: skip drawing entities and particles the world hides (worker thread),
+    // and spread section uploads over frames so exploring does not spike a frame.
+    g.entity_culling = EntityCullingMode::Asynchronous;
+    g.particle_culling = ParticleCullingMode::Asynchronous;
+    g.chunk_updates = if high { 4 } else { 2 };
 }
 
 /// A phone that started before every tier began at the window's own size: the 70% (Low tier) or

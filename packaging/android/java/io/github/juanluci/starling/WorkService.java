@@ -83,7 +83,7 @@ public final class WorkService extends Service {
         }
         Notification notification = builder
                 .setSmallIcon(getApplicationInfo().icon)
-                .setContentTitle("Starling")
+                .setContentTitle("LD Launcher")
                 .setContentText(line())
                 .setOngoing(true)
                 .build();

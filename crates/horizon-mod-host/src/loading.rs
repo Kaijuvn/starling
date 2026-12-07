@@ -110,7 +110,7 @@ pub fn load_code(
         .map(|manifest| manifest.id.clone())
         .collect();
     for id in &wasm {
-        log::warn!("Horizon: {id} is a WebAssembly mod, which Starling no longer runs; left out");
+        log::warn!("Horizon: {id} is a WebAssembly mod, which LD Launcher no longer runs; left out");
     }
     let _ = WASM_REFUSED.set(wasm);
     let manifests: Vec<_> = code_manifests
@@ -195,7 +195,7 @@ pub fn code_runtime() -> horizon_client::entry::CodeRuntime {
             wasm_refused(id).then(|| {
                 horizon_client::text::Text::translate_with_fallback(
                     "starling.mods.wasm_removed",
-                    "WebAssembly mods no longer run in Starling: this one needs a native or content-only version.",
+                    "WebAssembly mods no longer run in LD Launcher: this one needs a native or content-only version.",
                     &[],
                 )
                 .plain()

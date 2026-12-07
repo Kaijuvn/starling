@@ -9,7 +9,7 @@
 //! (`starling-preview-...`): only an APK named `starling-<version>-...` is an update.
 
 /// The repositories, as GitHub's API names them, the organisation's first.
-pub const REPOSITORIES: [&str; 2] = ["starling-client/starling", "JuanLuci/starling"];
+pub const REPOSITORIES: [&str; 0] = []; // LD Launcher: no upstream update prompt
 
 /// A repository's latest release, as GitHub's API serves it.
 pub fn latest_url(repository: &str) -> String {

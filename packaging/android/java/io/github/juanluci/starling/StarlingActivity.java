@@ -170,7 +170,7 @@ public class StarlingActivity extends NativeActivity {
                         == PackageManager.PERMISSION_GRANTED;
         String id = context.getPackageName();
         String name = id.endsWith(".dev") ? "StarlingDev"
-                : id.endsWith(".preview") ? "StarlingPreview" : "Starling";
+                : id.endsWith(".preview") ? "LDLauncherPreview" : "LDLauncher";
         return allowed
                 ? new File(Environment.getExternalStorageDirectory(), name).getPath()
                 : null;
@@ -971,7 +971,7 @@ public class StarlingActivity extends NativeActivity {
         if (clipboard == null) {
             return false;
         }
-        clipboard.setPrimaryClip(ClipData.newPlainText("Starling", text));
+        clipboard.setPrimaryClip(ClipData.newPlainText("LD Launcher", text));
         return true;
     }
 

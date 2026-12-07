@@ -2489,21 +2489,21 @@ mod catalog_button_tests {
     fn a_phones_line_names_the_folder_of_the_build_it_is() {
         let info = |data, folder: &str| phone_drop_info(data, Some(Path::new(folder)));
         assert_eq!(
-            info(false, "/storage/emulated/0/Starling"),
-            "Put packs in Starling/resourcepacks"
+            info(false, "/storage/emulated/0/LDLauncher"),
+            "Put packs in LDLauncher/resourcepacks"
         );
         assert_eq!(
-            info(false, "/storage/emulated/0/StarlingPreview"),
-            "Put packs in StarlingPreview/resourcepacks"
+            info(false, "/storage/emulated/0/LDLauncherPreview"),
+            "Put packs in LDLauncherPreview/resourcepacks"
         );
         assert_eq!(
-            info(true, "/storage/emulated/0/StarlingPreview"),
-            "Put data packs in StarlingPreview/datapacks, mods in StarlingPreview/horizon-mods"
+            info(true, "/storage/emulated/0/LDLauncherPreview"),
+            "Put data packs in LDLauncherPreview/datapacks, mods in LDLauncherPreview/horizon-mods"
         );
         // Another user's storage: the whole path, the root isn't what a file manager opens on.
         assert_eq!(
-            info(false, "/storage/emulated/10/Starling"),
-            "Put packs in /storage/emulated/10/Starling/resourcepacks"
+            info(false, "/storage/emulated/10/LDLauncher"),
+            "Put packs in /storage/emulated/10/LDLauncher/resourcepacks"
         );
     }
 

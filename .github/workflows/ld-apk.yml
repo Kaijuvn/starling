@@ -1,0 +1,59 @@
+name: ld-apk
+# LD Launcher APK (arm64) on GitHub's runners — press "Run workflow" and download the artifact.
+# Signing: add a repository secret LD_KEYSTORE_BASE64 (a base64 keystore, alias horizon-debug,
+# password android) so every build signs with YOUR key and installs over the last one. Without it
+# each build uses a throwaway key and the phone asks you to uninstall the old app first.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ld-apk
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # JDK 25 compiles/link-checks original exporters; the build-tools supply d8/apksigner.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install the build-tools, platform and NDK build_apk.py pins
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "build-tools;35.0.0" "platforms;android-36" "ndk;28.2.13676358" > /dev/null
+      - name: Install Rust for Android and cargo-ndk
+        run: |
+          # The Rust Horizon pins (tools/ci/rust-version); rust-src: build_apk.py builds the std.
+          bash tools/ci/rustup_install.sh --profile minimal --component rust-src --target aarch64-linux-android
+          cargo install cargo-ndk --version 3.5.4 --locked
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: ld-arm64
+      - name: Your signing key, when the secret is there
+        run: |
+          mkdir -p target/android
+          if [ -n "${{ secrets.LD_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.LD_KEYSTORE_BASE64 }}" | base64 -d > target/android/debug.keystore
+            echo "Signing with your key."
+          else
+            echo "::warning::No LD_KEYSTORE_BASE64 secret: throwaway key — uninstall the old LD Launcher before installing this APK."
+          fi
+      # The game and the mod API as dylibs (same step as upstream's arm64 build).
+      - name: The game and the mod API as dylibs
+        run: python3 tools/android_native_sdk.py prepare
+      - name: Build the APK
+        env:
+          RUSTFLAGS: -C prefer-dynamic
+        run: python3 packaging/android/build_apk.py --abi arm64-v8a --profile quick
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ld-launcher-apk-arm64-v8a
+          path: target/android/ld-launcher-*.apk
+          if-no-files-found: error
+          retention-days: 90
