@@ -98,11 +98,10 @@ bindings = [
 # overlays, into the batch `hud` is about to return.
 [[injection]]
 id = "hud"
-kind = "AFTER_CALL"
+kind = "RETURN"
 target = "horizon_client::game::Game<'_>::hud"
-selector = "self.draw_imports"
 helper = "hud.rs"
 bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
-  { name = "batch", ty = "&mut HudBatch", value = "$local_mut:batch:0" },
+  { name = "batch", ty = "HudBatch", value = "$value" },
 ]
