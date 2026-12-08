@@ -5,7 +5,7 @@
 //
 // Every game symbol used here was read in the pinned source: Game's own
 // fields (`player`, `mobs`, `inventory`, `selected`, `offhand`, `remote`,
-// `world`, `pack`, `yaw`, `pitch`, `level`), its own functions
+// `world`, `pack`, `yaw`, `pitch`, `level`, `gui`), its own functions
 // (`attack_block`, `mob_hit_within`, both in game.rs), `Mob`'s public fields
 // (`glowing`, `size_answer`, `kind`, `position`, ...) and the bridges
 // (`ldmenu_apply` in potions.rs, `ldmenu_melee` in melee.rs, `ldmenu_swing`
@@ -27,6 +27,8 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 static ON: [AtomicBool; m::ON_COUNT] = [const { AtomicBool::new(false) }; m::ON_COUNT];
 /// The chosen level (0 = off) of each level-effect row.
 static LEVELS: [AtomicUsize; m::LEVEL_COUNT] = [const { AtomicUsize::new(0) }; m::LEVEL_COUNT];
+/// The module settings' chosen values, an index into each cycler's names.
+static CYCLERS: [AtomicUsize; m::CYCLER_COUNT] = [const { AtomicUsize::new(0) }; m::CYCLER_COUNT];
 /// The hitbox row's choice, an index into `m::HITBOX_SCALES`.
 static HITBOX: AtomicUsize = AtomicUsize::new(0);
 /// The ore the chooser row points at, an index into `m::ORES`.
@@ -60,6 +62,11 @@ fn special_slot(s: usize) -> usize {
 /// ESP block row `b` (0..6) in the ON store.
 fn esp_slot(b: usize) -> usize {
     m::PLAIN_COUNT + m::SPECIAL_COUNT + b
+}
+
+/// Cycler `c`'s chosen index, wrapped to its names.
+fn cycler(c: usize) -> usize {
+    CYCLERS[c].load(Ordering::Relaxed) % m::CYCLERS[c].names.len()
 }
 
 fn found() -> Option<[i32; 3]> {
@@ -103,11 +110,12 @@ fn wrap_angle(mut a: f32) -> f32 {
 }
 
 /// The mob nearest the player within `range` (3-D), skipping the removed and
-/// the dead. `players_only` keeps other players (a mob kind's id is its entity
-/// type's name; another player is `minecraft:player`). Returns the mobs index
-/// (for `attack_mob`), its entity id (for the server's `Attack` packet), the
+/// the dead. `target` is the aim settings' choice: 0 = everything, 1 = other
+/// players only, 2 = mobs only (a mob kind's id is its entity type's name;
+/// another player is `minecraft:player`). Returns the mobs index (for
+/// `attack_mob`), its entity id (for the server's `Attack` packet), the
 /// distance and the yaw/pitch that looks at it.
-fn nearest_mob(g: &Game<'_>, players_only: bool, range: f64) -> Option<(usize, u32, f64, f32, f32)> {
+fn nearest_mob(g: &Game<'_>, target: u8, range: f64) -> Option<(usize, u32, f64, f32, f32)> {
     let (ex, ey, ez) = own_pos(g)?;
     let mut best: Option<(usize, u32, f64, f32, f32)> = None;
     for (index, mob) in g.mobs.iter().enumerate() {
@@ -115,7 +123,7 @@ fn nearest_mob(g: &Game<'_>, players_only: bool, range: f64) -> Option<(usize, u
             continue;
         }
         let is_player = mob.kind.id == "minecraft:player";
-        if players_only && !is_player {
+        if (target == 1 && !is_player) || (target == 2 && is_player) {
             continue;
         }
         let (dx, dy, dz) = (
@@ -137,12 +145,12 @@ fn nearest_mob(g: &Game<'_>, players_only: bool, range: f64) -> Option<(usize, u
     best
 }
 
-/// Turn the view (and the body's facing) towards `yaw`/`pitch` by a smooth
-/// step (0.45 of the way), so the aim moves like a fast hand, not a snap —
-/// server anti-cheats watch for snaps.
-fn face(g: &mut Game<'_>, yaw: f32, pitch: f32) {
-    let new_yaw = g.yaw + wrap_angle(yaw - g.yaw) * 0.45;
-    let new_pitch = (g.pitch + (pitch - g.pitch) * 0.45).clamp(-90.0, 90.0);
+/// Turn the view (and the body's facing) towards `yaw`/`pitch` by `speed` of
+/// the way each tick (1.0 = a snap). The smooth steps move like a fast hand,
+/// not a teleport of the view — server anti-cheats watch for snaps.
+fn face(g: &mut Game<'_>, yaw: f32, pitch: f32, speed: f32) {
+    let new_yaw = g.yaw + wrap_angle(yaw - g.yaw) * speed;
+    let new_pitch = (g.pitch + (pitch - g.pitch) * speed).clamp(-90.0, 90.0);
     g.yaw = new_yaw;
     g.pitch = new_pitch;
     if let Some(p) = g.player.as_mut() {
@@ -316,13 +324,14 @@ fn block_name_is(g: &Game<'_>, pos: [i32; 3], test: impl FnOnce(&str) -> bool) -
 /// X-ray's scan: the nearest block of the chosen ore kind in the box around
 /// the player. The world itself is the source (not the seed — the blocks are
 /// already here; on a server, anti-xray only limits which blocks the server
-/// sent, so this can only see what the client was told).
+/// sent, so this can only see what the client was told). The box's radius is
+/// the X-ray setting's choice.
 fn scan_ores(g: &Game<'_>) -> Option<([i32; 3], usize)> {
     let ore = ORE.load(Ordering::Relaxed) % m::ORES.len();
     let suffix = m::ORES[ore].0;
     let (cx, cy, cz) = own_pos(g)?;
     let (cx, cy, cz) = (cx.floor() as i32, cy.floor() as i32, cz.floor() as i32);
-    let r = m::SCAN_RADIUS;
+    let r = m::SCAN_RADII[cycler(m::CY_SCAN_RADIUS) % m::SCAN_RADII.len()];
     let mut best: Option<(i64, [i32; 3])> = None;
     for dx in -r..=r {
         for dy in -r..=r {
@@ -359,11 +368,12 @@ fn is_esp_block(b: usize, name: &str) -> bool {
 /// The ESP blocks' scan: ONE pass over the box, testing every enabled row per
 /// block (six separate passes stuttered the game on phones). Kept for the
 /// "Vi tri block" row; the first enabled row that found something is the one
-/// shown, with its count and nearest position.
+/// shown, with its count and nearest position. The box's radius is the ESP
+/// block setting's choice.
 fn scan_esp_blocks(g: &Game<'_>) -> Option<(usize, u32, [i32; 3])> {
     let (cx, cy, cz) = own_pos(g)?;
     let (cx, cy, cz) = (cx.floor() as i32, cy.floor() as i32, cz.floor() as i32);
-    let r = m::ESP_RADIUS;
+    let r = m::ESP_RADII[cycler(m::CY_ESP_RADIUS) % m::ESP_RADII.len()];
     let mut count = [0_u32; m::ESP_BLOCK_COUNT];
     let mut best: [Option<(i64, [i32; 3])>; m::ESP_BLOCK_COUNT] = [None; m::ESP_BLOCK_COUNT];
     for dx in -r..=r {
@@ -417,7 +427,8 @@ fn auto_mine(g: &mut Game<'_>) {
     let dist = (dx * dx + dy * dy + dz * dz).sqrt();
     let yaw = (-dx).atan2(dz).to_degrees() as f32;
     let pitch = (-dy).atan2(flat).to_degrees() as f32;
-    face(g, yaw, pitch);
+    // Digging wants the exact look, at once, not the aimbot's smooth turn.
+    face(g, yaw, pitch, 1.0);
     if dist <= m::MINE_REACH {
         if let Some(p) = g.player.as_mut() {
             p.velocity.x = 0.0;
@@ -443,7 +454,7 @@ fn auto_crystal(g: &mut Game<'_>) {
         return;
     }
     // Detonate: an end crystal near the player.
-    let crystal = nearest_mob(g, false, m::GAZE_RANGE)
+    let crystal = nearest_mob(g, 0, m::GAZE_RANGE)
         .filter(|(index, _, _, _, _)| g.mobs[*index].kind.id.ends_with("end_crystal"));
     if let Some((_, id, dist, _, _)) = crystal {
         if g.ldmenu_attack_charge() >= 1.0 {
@@ -496,8 +507,8 @@ fn auto_crystal(g: &mut Game<'_>) {
 impl Game<'_> {
     /// The mods page's rows: the level effects as `label: Tat/I/../V`, the
     /// toggles as `label: ON/OFF` (the page renders those as switches), the
-    /// hitbox and ore choosers as `label: value`, the scan results and the
-    /// seed as read-only values, then the two actions.
+    /// settings and the hitbox and ore choosers as `label: value`, the scan
+    /// results and the seed as read-only values, then the two actions.
     pub fn ldmenu_settings(&mut self) -> Vec<String> {
         let mut rows = Vec::with_capacity(m::BUTTON_COUNT);
         for (i, t) in m::LEVEL_EFFECTS.iter().enumerate() {
@@ -517,6 +528,9 @@ impl Game<'_> {
                 label,
                 if on(special_slot(s)) { "ON" } else { "OFF" }
             ));
+        }
+        for (c, cy) in m::CYCLERS.iter().enumerate() {
+            rows.push(format!("   {}: {}", cy.label, cy.names[cycler(c)]));
         }
         let hit = HITBOX.load(Ordering::Relaxed) % m::HITBOX_SCALES.len();
         rows.push(format!("[PvP] Hitbox nguoi choi: {}", m::HITBOX_NAMES[hit]));
@@ -558,7 +572,7 @@ impl Game<'_> {
             let _ = self.ldmenu_set_effect(t.effect, 0, now);
             return;
         }
-        if button < m::HITBOX_ROW {
+        if button < m::SETTINGS_BASE {
             let s = button - m::SPECIAL_BASE;
             set_on(special_slot(s), !on(special_slot(s)));
             if s == m::SP_MINE && !on(special_slot(s)) {
@@ -567,6 +581,11 @@ impl Game<'_> {
                     p.velocity.z = 0.0;
                 }
             }
+            return;
+        }
+        if button < m::HITBOX_ROW {
+            let c = button - m::SETTINGS_BASE;
+            CYCLERS[c].fetch_add(1, Ordering::Relaxed);
             return;
         }
         if button == m::HITBOX_ROW {
@@ -656,16 +675,21 @@ impl Game<'_> {
         if on(special_slot(m::SP_TOTEM)) && ticks % 10 == 0 {
             auto_totem(self);
         }
-        // Aiming first, so Kill Aura's strike hits what the aim found.
-        let aim_players = on(special_slot(m::SP_AIMPLAYER));
-        let aim_any = on(special_slot(m::SP_AIMBOT));
-        if aim_players || aim_any {
-            if let Some((_, _, _, yaw, pitch)) = nearest_mob(self, aim_players, m::AIM_RANGE) {
-                face(self, yaw, pitch);
+        // Aiming first, so Kill Aura's strike hits what the aim found. Its
+        // target (all / players / mobs), range and turn speed are the
+        // Aimbot settings rows.
+        if on(special_slot(m::SP_AIMBOT)) {
+            let target = cycler(m::CY_AIM_TARGET) as u8;
+            let range = m::AIM_RANGES[cycler(m::CY_AIM_RANGE) % m::AIM_RANGES.len()];
+            let speed = m::AIM_SPEEDS[cycler(m::CY_AIM_SPEED) % m::AIM_SPEEDS.len()];
+            if let Some((_, _, _, yaw, pitch)) = nearest_mob(self, target, range) {
+                face(self, yaw, pitch, speed);
             }
         }
         if on(special_slot(m::SP_KILLAURA)) && ticks % 9 == 0 {
-            if let Some((index, id, dist, _, _)) = nearest_mob(self, false, m::AURA_RANGE) {
+            let target = cycler(m::CY_KA_TARGET) as u8;
+            let range = m::KA_RANGES[cycler(m::CY_KA_RANGE) % m::KA_RANGES.len()];
+            if let Some((index, id, dist, _, _)) = nearest_mob(self, target, range) {
                 strike(self, index, id, dist);
             }
         }
@@ -675,9 +699,12 @@ impl Game<'_> {
                 strike(self, index, id, dist);
             }
         }
-        if on(special_slot(m::SP_AUTOCLICK)) && ticks % 10 == 0 {
-            if let Some((index, id, dist, _, _)) = nearest_mob(self, false, m::AURA_RANGE) {
-                strike(self, index, id, dist);
+        if on(special_slot(m::SP_AUTOCLICK)) {
+            let every = m::CLICK_TICKS[cycler(m::CY_CLICK_SPEED) % m::CLICK_TICKS.len()];
+            if ticks % every == 0 {
+                if let Some((index, id, dist, _, _)) = nearest_mob(self, 0, m::KA_RANGES[1]) {
+                    strike(self, index, id, dist);
+                }
             }
         }
         if on(special_slot(m::SP_JUMP)) {

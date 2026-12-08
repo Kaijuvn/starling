@@ -1,78 +1,45 @@
-# LD MENU v1.5 — mod tích hợp cho LD Launcher (Starling/Horizon)
+# LD MENU v1.6 — mod tích hợp cho LD Launcher (Starling/Horizon)
 # Tác giả: Lý Dũng — mod native Rust, không phải Java/Fabric.
 
 ## MỞ MENU
-Vào world → Options → Mods → "LD Menu 1.5.0" → bấm các dòng để BẬT/TẮT/ĐỔI.
-Label luôn hiển thị đúng trạng thái thật (đã sửa lỗi bật rồi vẫn hiện OFF).
+Vào world → Options → Mods → "LD Menu 1.6.0" → bấm các dòng để BẬT/TẮT/ĐỔI.
+Label luôn hiển thị đúng trạng thái thật.
 
-## HUD GÓC PHẢI MÀN HÌNH (mới v1.5)
-Bật "[HUD] Hien danh sach dang bat" → mọi module đang ON hiện thành danh
-sách ở góc PHẢI TRÊN màn hình (kiểu Meteor Client), tiêu đề tím "LD Menu".
+## SETTING CỦA TỪNG MODULE (mới v1.6) — dòng thụt vào, bấm để đổi vòng
+   Aimbot - Muc tieu     : Tat ca / Chi nguoi choi / Chi mob
+   Aimbot - Tam xa       : 10 / 15 / 20 / 30 o
+   Aimbot - Toc do quay  : Cham / Vua / Nhanh / Tuc thi
+                           (Cham-Vua giống tay người → đỡ bị anti-cheat bắt;
+                            Tuc thi = bắn thẳng ngay, dễ bị bắt hơn)
+   Kill Aura - Muc tieu  : Tat ca / Chi nguoi choi / Chi mob
+   Kill Aura - Tam danh  : 3 / 4 / 5 / 6 o
+   Auto Click - Toc do   : Cham / Vua / Nhanh
+   X-ray - Ban kinh quet : 8 / 16 / 24 / 32 o
+   ESP block - Ban kinh  : 16 / 24 / 32 / 48 o
+Chua co setting (khong co gi dang chinh): Triggerbot (theo tầm ngắm của
+game), Tu dong Totem, Tu dong Crystal, Tu dong nhay, Bay, Sprint, Chong nga,
+ESP nguoi choi/mob — những nút này chỉ cần ON/OFF.
 
-## TOÀN BỘ 49 DÒNG CHỨC NĂNG
+## TOÀN BỘ 56 DÒNG
+### 1-8. Hiệu ứng cấp I→V: Đánh mạnh, Giảm sát thương, Đào nhanh, Chạy nhanh,
+        Hồi máu, Nhảy cao, Máu vàng, Thêm tim
+### 9-20. Hiệu ứng ON/OFF: Nhìn sáng tối, Chống lửa, Thở dưới nước, Sức mạnh
+        dưới nước, Bơi nhanh, Rơi chậm, Tàng hình, Không đói, May mắn,
+        Trúng độc, Wither, Phát sáng
+### 21-35. Module: Aimbot / Kill Aura / Triggerbot / Auto Click / Tu dong
+        Totem / Tu dong Crystal (server) / Tu dong nhay crit / Bay / Sprint /
+        Chong nga / ESP Nguoi choi (thấy cả tàng hình) / ESP Mob / X-ray /
+        Tu dong dao quang / HUD danh sách đang bật (góc phải màn hình)
+### 36-43. Setting của các module (xem trên)
+### 44. Hitbox người chơi: x1 → x1.5 → x2 → x3
+### 45-50. ESP Block: Rương / Rương Ender / Shulker / Thùng / Lò nung / Spawner
+### 51-56. Chọn quặng | Vị trí quặng (bấm=quét) | Vị trí block |
+        Seed của world | >> Tắt hết | >> Bật lại hiệu ứng
 
-### 1-8. Hiệu ứng có cấp (bấm đổi Tat → I → II → III → IV → V)
-  1. Đánh mạnh (Strength)      5. Hồi máu (Regeneration)
-  2. Giảm sát thương (Resist.) 6. Nhảy cao (Jump Boost)
-  3. Đào nhanh (Haste)         7. Máu vàng (Absorption)
-  4. Chạy nhanh (Speed)        8. Thêm tim (Health Boost)
-
-### 9-20. Hiệu ứng thường ON/OFF
-  9. Nhìn sáng trong tối   15. Tàng hình
- 10. Chống lửa             16. Không đói bụng
- 11. Thở dưới nước         17. May mắn
- 12. Sức mạnh dưới nước    18. Trúng độc (cho vui)
- 13. Bơi nhanh             19. Hiệu ứng Wither (cho vui)
- 14. Rơi chậm              20. Phát sáng (mình tự sáng)
-
-### 21-36. Module PvP / Di chuyển / ESP / Thế giới
- 21. [PvP] Aimbot          — ngắm mượt kiểu tay người (20 ô)
- 22. [PvP] Kill Aura       — tự đánh sinh vật gần (4 ô), đòn đủ nạp
- 23. [PvP] Triggerbot      — đánh khi tâm ngắm trỏ trúng
- 24. [PvP] Auto Click      — đánh liên tục khi vũ khí sẵn sàng
- 25. [PvP] Aimbot Player   — chỉ nhắm NGƯỜI CHƠI
- 26. [PvP] Tự động Totem   — hết totem tay phụ là cầm lại
- 27. [PvP] Tự động Crystal — SERVER: cầm crystal ngắm obsidian = đặt;
-                             crystal trong tầm = đánh nổ
- 28. [PvP] Tự động nhảy    — combo crit với Aimbot/Kill Aura
- 29. [Di chuyen] Bay       — bay kiểu creative (double-jump)
- 30. [Di chuyen] Sprint    — tự sprint khi di chuyển
- 31. [Di chuyen] Chong nga — hết dame rơi (world của bạn)
- 32. [ESP] Nguoi choi      — viền sáng xuyên tường, THẤY CẢ TÀNG HÌNH
- 33. [ESP] Mob             — viền sáng xuyên tường cho mob
- 34. [The gioi] X-ray      — quét quặng thật (16 ô)
- 35. [The gioi] Tu dong dao— tự đi tới + đào quặng; tắt là dừng
- 36. [HUD] Danh sách đang bật ở góc phải màn hình
-
-### 37. Hitbox người chơi: bấm đổi x1 → x1.5 → x2 → x3
- (cơ chế entity_size của game; world bạn/LAN đánh là trúng; server giúp nhắm)
-
-### 38-43. ESP Block ON/OFF từng loại (quét 24 ô, kết quả ở dòng 45)
- Rương, Rương Ender, Shulker, Thùng, Lò nung, Spawner
-
-### 44-49. Tiện ích
- 44. Chọn quặng (Kim cương/Netherite/Vàng/Sắt/Redstone/Lapis/Ngọc lục/Đồng/Than)
- 45. Vị trí quặng (bấm = quét ngay)
- 46. Vị trí block (kết quả ESP block)
- 47. Seed của world (hiện sẵn trên dòng)
- 48. >> Tắt hết các nút
- 49. >> Bật lại hiệu ứng đã chọn
-
-## ĐÃ RÀ SOÁT TOÀN DIỆN (v1.5)
- * Mọi hàm/trường của game mà mod dùng đã đối chiếu với mã nguồn thật.
- * Sửa lỗi label: trạng thái và label đọc từ MỘT nguồn duy nhất.
- * Sửa hiệu năng: ESP block quét 1 lần thay vì 6 lần; quét không cấp phát
-   chuỗi (mượt trên điện thoại).
- * Aimbot chuyển sang ngắm mượt (giảm bị anti-cheat bắt).
-
-## GIỚI HẠN THẬT (đọc kỹ)
- * Menu nổi kiểu ClickGUI của Meteor: bề mặt mod của Starling không có móc
-   màn hình tương tác riêng — chưa làm được; menu nằm ở Options > Mods.
- * Tên/máu trên đầu người chơi: không có móc vẽ chữ 3D — ESP dùng viền
-   sáng xuyên tường thay thế.
- * Chống ban 100%: không tồn tại (anti-cheat ở server). Mod đã làm giảm
-   dấu vết: aim mượt, đòn đủ nạp, gói tin chuẩn vanilla.
- * Trên server: hiệu ứng là phía client (nhìn sáng thấy thật; chạy nhanh có
-   thể bị kéo giật); Totem cần totem ở 9 ô hotbar; X-ray chỉ thấy block
-   server đã gửi (anti-xray giấu thì không cách nào thấy).
+## GHI CHÚ
+ * "Aimbot Player" riêng đã gộp vào "Aimbot - Muc tieu: Chi nguoi choi".
+ * Giới hạn thật giữ nguyên như v1.5: không menu nổi tương tác (game không
+   có móc màn hình riêng), không vẽ tên/máu 3D (dùng viền sáng xuyên tường),
+   không chống ban tuyệt đối (anti-cheat ở server), X-ray chỉ thấy block
+   server đã gửi, hiệu ứng trên server là phía client.
  * Nhãn tiếng Việt không dấu vì font của game.

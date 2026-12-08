@@ -1,17 +1,19 @@
 // LD Menu's rules, with nothing of the game in them: the effect tables, the
-// module toggles, the ore and ESP block lists. Injected as
-// `crate::game::ldmenu`; native.rs applies them, apply.rs (potions module)
-// gives and clears the effects, melee.rs (entities module) is the attack
-// bridge, hand.rs the swing bridge, remote.rs the server-packet bridge.
+// module toggles, the per-module settings, the ore and ESP block lists.
+// Injected as `crate::game::ldmenu`; native.rs applies them, apply.rs
+// (potions module) gives and clears the effects, melee.rs (entities module)
+// is the attack bridge, hand.rs the swing bridge, remote.rs the server
+// packet bridge.
 //
 // LD Menu by Ly Dung — a utility panel in the style of Meteor Client's module
 // list, written for the native-mods surface of Starling/Horizon (no Java).
 
 pub const ID: &str = "ldmenu";
-pub const VERSION: &str = "1.5.0";
-pub const DESCRIPTION: &str = "LD Menu by Ly Dung — menu kieu Meteor, tieng Viet: hieu ung co cap I-V, \
-     Aimbot, Kill Aura, Triggerbot, Auto Click, Tu dong Totem, Tu dong Crystal, ESP nguoi choi/mob/ruong \
-     (ke ca tang hinh), Hitbox to, Bay, Sprint, X-ray, Tu dong dao quang, HUD danh sach module, xem seed.";
+pub const VERSION: &str = "1.6.0";
+pub const DESCRIPTION: &str = "LD Menu by Ly Dung — menu kieu Meteor, tieng Viet: hieu ung cap I-V, \
+     Aimbot/Kill Aura co setting muc tieu (nguoi choi/mob), tam xa, toc do; Tu dong Totem/Crystal, \
+     ESP nguoi choi/mob/ruong (ke ca tang hinh), Hitbox to, Bay, Sprint, X-ray, Tu dong dao quang, \
+     HUD danh sach module, xem seed.";
 
 /// An effect row that cycles Tat -> I -> II -> III -> IV -> V: the mob effect
 /// id (vanilla's, without the namespace) and its label.
@@ -42,8 +44,7 @@ pub struct PlainEffect {
     pub label: &'static str,
 }
 
-/// The plain effect toggles (rows 8..20), amplifier 0 (level I), or II where
-/// noted in the label.
+/// The plain effect toggles (rows 8..20), level I.
 pub const PLAIN_EFFECTS: &[PlainEffect] = &[
     PlainEffect { effect: "night_vision",    label: "Nhin sang trong toi" },
     PlainEffect { effect: "fire_resistance", label: "Chong lua" },
@@ -61,13 +62,13 @@ pub const PLAIN_EFFECTS: &[PlainEffect] = &[
 pub const PLAIN_COUNT: usize = 12;
 
 /// The module toggles after the effects (rows 20..35), with group prefixes.
-/// native.rs reads them every game tick.
+/// native.rs reads them every game tick. (Aimbot's player/mob choice moved
+/// into the Aimbot settings below, as Meteor does it.)
 pub const SPECIALS: &[&str] = &[
     "[PvP] Aimbot (muot, tu nham muc tieu)",
     "[PvP] Kill Aura (tu danh gan)",
     "[PvP] Triggerbot (danh khi ngam trung)",
     "[PvP] Auto Click (danh lien tuc)",
-    "[PvP] Aimbot Player (chi nguoi choi)",
     "[PvP] Tu dong Totem",
     "[PvP] Tu dong Crystal (server)",
     "[PvP] Tu dong nhay crit",
@@ -80,41 +81,78 @@ pub const SPECIALS: &[&str] = &[
     "[The gioi] Tu dong dao quang",
     "[HUD] Hien danh sach dang bat (goc phai man hinh)",
 ];
-pub const SPECIAL_COUNT: usize = 16;
+pub const SPECIAL_COUNT: usize = 15;
 /// Special toggle indices inside [`SPECIALS`].
 pub const SP_AIMBOT: usize = 0;
 pub const SP_KILLAURA: usize = 1;
 pub const SP_TRIGGERBOT: usize = 2;
 pub const SP_AUTOCLICK: usize = 3;
-pub const SP_AIMPLAYER: usize = 4;
-pub const SP_TOTEM: usize = 5;
-pub const SP_CRYSTAL: usize = 6;
-pub const SP_JUMP: usize = 7;
-pub const SP_FLY: usize = 8;
-pub const SP_SPRINT: usize = 9;
-pub const SP_NOFALL: usize = 10;
-pub const SP_ESP_PLAYER: usize = 11;
-pub const SP_ESP_MOB: usize = 12;
-pub const SP_XRAY: usize = 13;
-pub const SP_MINE: usize = 14;
-pub const SP_HUD: usize = 15;
+pub const SP_TOTEM: usize = 4;
+pub const SP_CRYSTAL: usize = 5;
+pub const SP_JUMP: usize = 6;
+pub const SP_FLY: usize = 7;
+pub const SP_SPRINT: usize = 8;
+pub const SP_NOFALL: usize = 9;
+pub const SP_ESP_PLAYER: usize = 10;
+pub const SP_ESP_MOB: usize = 11;
+pub const SP_XRAY: usize = 12;
+pub const SP_MINE: usize = 13;
+pub const SP_HUD: usize = 14;
+
+/// One module setting row that cycles a value per click (Meteor's per-module
+/// settings, flattened into rows).
+pub struct Cycler {
+    pub label: &'static str,
+    pub names: &'static [&'static str],
+}
+
+/// The settings, right after the module rows. The values the codes read live
+/// in the tables under them; the cycler's state is an index into `names`.
+pub const CYCLERS: &[Cycler] = &[
+    Cycler { label: "Aimbot - Muc tieu",     names: &["Tat ca", "Chi nguoi choi", "Chi mob"] },
+    Cycler { label: "Aimbot - Tam xa",       names: &["10 o", "15 o", "20 o", "30 o"] },
+    Cycler { label: "Aimbot - Toc do quay",  names: &["Cham", "Vua", "Nhanh", "Tuc thi"] },
+    Cycler { label: "Kill Aura - Muc tieu",  names: &["Tat ca", "Chi nguoi choi", "Chi mob"] },
+    Cycler { label: "Kill Aura - Tam danh",  names: &["3 o", "4 o", "5 o", "6 o"] },
+    Cycler { label: "Auto Click - Toc do",   names: &["Cham", "Vua", "Nhanh"] },
+    Cycler { label: "X-ray - Ban kinh quet", names: &["8 o", "16 o", "24 o", "32 o"] },
+    Cycler { label: "ESP block - Ban kinh",  names: &["16 o", "24 o", "32 o", "48 o"] },
+];
+pub const CYCLER_COUNT: usize = 8;
+/// Cycler indices inside [`CYCLERS`].
+pub const CY_AIM_TARGET: usize = 0;
+pub const CY_AIM_RANGE: usize = 1;
+pub const CY_AIM_SPEED: usize = 2;
+pub const CY_KA_TARGET: usize = 3;
+pub const CY_KA_RANGE: usize = 4;
+pub const CY_CLICK_SPEED: usize = 5;
+pub const CY_SCAN_RADIUS: usize = 6;
+pub const CY_ESP_RADIUS: usize = 7;
+/// The values the cyclers' names stand for, same order.
+pub const AIM_RANGES: &[f64] = &[10.0, 15.0, 20.0, 30.0];
+pub const AIM_SPEEDS: &[f32] = &[0.2, 0.45, 0.7, 1.0];
+pub const KA_RANGES: &[f64] = &[3.0, 4.0, 5.0, 6.0];
+pub const CLICK_TICKS: &[u32] = &[10, 7, 5];
+pub const SCAN_RADII: &[i32] = &[8, 16, 24, 32];
+pub const ESP_RADII: &[i32] = &[16, 24, 32, 48];
 
 /// Row numbers on the page.
 pub const SPECIAL_BASE: usize = LEVEL_COUNT + PLAIN_COUNT; // 20
-pub const HITBOX_ROW: usize = SPECIAL_BASE + SPECIAL_COUNT; // 36
-pub const ESP_BLOCK_BASE: usize = HITBOX_ROW + 1; // 37
+pub const SETTINGS_BASE: usize = SPECIAL_BASE + SPECIAL_COUNT; // 35
+pub const HITBOX_ROW: usize = SETTINGS_BASE + CYCLER_COUNT; // 43
+pub const ESP_BLOCK_BASE: usize = HITBOX_ROW + 1; // 44
 pub const ESP_BLOCK_COUNT: usize = 6;
-pub const ORE_ROW: usize = ESP_BLOCK_BASE + ESP_BLOCK_COUNT; // 43
-pub const SCAN_ROW: usize = ORE_ROW + 1; // 44
-pub const BLOCK_ROW: usize = ORE_ROW + 2; // 45
-pub const SEED_ROW: usize = ORE_ROW + 3; // 46
-pub const CLEAR_ROW: usize = ORE_ROW + 4; // 47
-pub const REAPPLY_ROW: usize = ORE_ROW + 5; // 48
-pub const BUTTON_COUNT: usize = ORE_ROW + 6; // 49
+pub const ORE_ROW: usize = ESP_BLOCK_BASE + ESP_BLOCK_COUNT; // 50
+pub const SCAN_ROW: usize = ORE_ROW + 1; // 51
+pub const BLOCK_ROW: usize = ORE_ROW + 2; // 52
+pub const SEED_ROW: usize = ORE_ROW + 3; // 53
+pub const CLEAR_ROW: usize = ORE_ROW + 4; // 54
+pub const REAPPLY_ROW: usize = ORE_ROW + 5; // 55
+pub const BUTTON_COUNT: usize = ORE_ROW + 6; // 56
 
 /// The toggle store has one slot per plain effect, per special and per ESP
-/// block row (level effects and the hitbox row keep a number instead).
-pub const ON_COUNT: usize = PLAIN_COUNT + SPECIAL_COUNT + ESP_BLOCK_COUNT; // 34
+/// block row (level effects, settings and the hitbox row keep numbers).
+pub const ON_COUNT: usize = PLAIN_COUNT + SPECIAL_COUNT + ESP_BLOCK_COUNT; // 33
 
 /// The hitbox row's scale choices (x1 = vanilla, off).
 pub const HITBOX_SCALES: &[f32] = &[1.0, 1.5, 2.0, 3.0];
@@ -144,17 +182,8 @@ pub const ESP_BLOCK_LABELS: &[&str] = &[
     "[ESP] Spawner",
 ];
 
-/// Aimbot's reach, in blocks.
-pub const AIM_RANGE: f64 = 20.0;
-/// Kill Aura's / Auto Click's reach, in blocks (the game's own attack range
-/// still applies).
-pub const AURA_RANGE: f64 = 4.0;
 /// Triggerbot's gaze reach (the game's own pick reach), in blocks.
 pub const GAZE_RANGE: f64 = 4.5;
-/// Scan box: +-this on each axis around the player.
-pub const SCAN_RADIUS: i32 = 16;
-/// ESP block scan box: +-this on each axis.
-pub const ESP_RADIUS: i32 = 24;
 /// Auto mine digs once the ore is this near (the game's reach is ~4.5).
 pub const MINE_REACH: f64 = 4.0;
 /// Walking speed while auto-mining (vanilla walk is ~0.2158).
