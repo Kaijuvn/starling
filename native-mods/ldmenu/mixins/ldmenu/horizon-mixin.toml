@@ -1,6 +1,6 @@
 [mod]
 id = "ldmenu"
-version = "1.0.0"
+version = "1.4.0"
 # LD Menu by Ly Dung: a utility panel in Options > Mods, in the style of
 # Meteor Client's modules, written for Starling/Horizon's native-mods surface.
 # No pin: Starling's mod build sets the commit it builds on.
@@ -24,6 +24,32 @@ id = "apply"
 file = "crates/horizon-client/src/game/items/potions.rs"
 name = "ldmenu_apply"
 source = "apply.rs"
+
+# The melee attack and its charge are pub(super) in the entities' melee
+# module; the combat toggles (Kill Aura, Triggerbot, Auto Click) reach them
+# through this bridge.
+[[module]]
+id = "melee"
+file = "crates/horizon-client/src/game/entities/melee.rs"
+name = "ldmenu_melee"
+source = "melee.rs"
+
+# The arm swing is pub(super) in the items' hand module; the strikes swing
+# through this bridge.
+[[module]]
+id = "hand"
+file = "crates/horizon-client/src/game/items/hand.rs"
+name = "ldmenu_swing"
+source = "hand.rs"
+
+# The server packets (held-slot notice, swap hands, use-on-block) are
+# pub(super)/private in the remote module and its interaction_prediction
+# child; Auto Totem and Auto Crystal send them through this bridge.
+[[module]]
+id = "remote"
+file = "crates/horizon-client/src/game/network/remote/mod.rs"
+name = "ldmenu_remote"
+source = "remote.rs"
 
 # Hook points: the row in Options > Mods, its settings page, and its clicks.
 [[injection]]
@@ -66,4 +92,17 @@ target = "horizon_client::game::Game<'_>::tick"
 helper = "tick.rs"
 bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+# Not a hook point either: the HUD's module list draws after the game's own
+# overlays, into the batch `hud` is about to return.
+[[injection]]
+id = "hud"
+kind = "AFTER_CALL"
+target = "horizon_client::game::Game<'_>::hud"
+selector = "self.draw_imports"
+helper = "hud.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "batch", ty = "&mut HudBatch", value = "$local_mut:batch:0" },
 ]

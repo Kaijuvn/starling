@@ -1,32 +1,78 @@
-# LD MENU v1.0 — mod tích hợp cho LD Launcher (Starling/Horizon)
+# LD MENU v1.5 — mod tích hợp cho LD Launcher (Starling/Horizon)
 # Tác giả: Lý Dũng — mod native Rust, không phải Java/Fabric.
 
 ## MỞ MENU
-Vào world → Options → Mods → "LD Menu 1.0.0" → bấm các nút để BẬT/TẮT.
+Vào world → Options → Mods → "LD Menu 1.5.0" → bấm các dòng để BẬT/TẮT/ĐỔI.
+Label luôn hiển thị đúng trạng thái thật (đã sửa lỗi bật rồi vẫn hiện OFF).
 
-## 21 NÚT TRONG MENU
-17 hiệu ứng (tự bật lại sau khi chết — không cần làm gì):
-  1. Night Vision      — sáng trong tối (thay fullbright)
-  2. Speed II          — chạy nhanh
-  3. Haste II          — đào nhanh
-  4. Jump Boost II     — nhảy cao
-  5. Strength II       — đánh mạnh
-  6. Regeneration II   — hồi máu
-  7. Resistance II     — giảm sát thương
-  8. Fire Resistance   — chống lửa
-  9. Water Breathing   — thở dưới nước
- 10. Conduit Power     — sức mạnh dưới nước
- 11. Dolphin's Grace   — bơi nhanh
- 12. Slow Falling      — rơi chậm
- 13. Invisibility      — tàng hình
- 14. Absorption II     — máu vàng
- 15. Health Boost II   — thêm tim
- 16. Saturation        — không đói
- 17. Luck              — may mắn
-18. Aimbot             — tự xoay tầm nhìn vào sinh vật gần nhất (20 ô)
-19. >> Xem seed        — hiện seed của world lên thanh action bar
-20. >> Tắt hết hiệu ứng
-21. >> Bật lại các hiệu ứng đang chọn
+## HUD GÓC PHẢI MÀN HÌNH (mới v1.5)
+Bật "[HUD] Hien danh sach dang bat" → mọi module đang ON hiện thành danh
+sách ở góc PHẢI TRÊN màn hình (kiểu Meteor Client), tiêu đề tím "LD Menu".
 
-Lưu ý: chỉ tác dụng ở world CỦA BẠN (singleplayer / bạn làm chủ LAN).
-Server online không cho phép — đó là luật của mọi client, không phải lỗi.
+## TOÀN BỘ 49 DÒNG CHỨC NĂNG
+
+### 1-8. Hiệu ứng có cấp (bấm đổi Tat → I → II → III → IV → V)
+  1. Đánh mạnh (Strength)      5. Hồi máu (Regeneration)
+  2. Giảm sát thương (Resist.) 6. Nhảy cao (Jump Boost)
+  3. Đào nhanh (Haste)         7. Máu vàng (Absorption)
+  4. Chạy nhanh (Speed)        8. Thêm tim (Health Boost)
+
+### 9-20. Hiệu ứng thường ON/OFF
+  9. Nhìn sáng trong tối   15. Tàng hình
+ 10. Chống lửa             16. Không đói bụng
+ 11. Thở dưới nước         17. May mắn
+ 12. Sức mạnh dưới nước    18. Trúng độc (cho vui)
+ 13. Bơi nhanh             19. Hiệu ứng Wither (cho vui)
+ 14. Rơi chậm              20. Phát sáng (mình tự sáng)
+
+### 21-36. Module PvP / Di chuyển / ESP / Thế giới
+ 21. [PvP] Aimbot          — ngắm mượt kiểu tay người (20 ô)
+ 22. [PvP] Kill Aura       — tự đánh sinh vật gần (4 ô), đòn đủ nạp
+ 23. [PvP] Triggerbot      — đánh khi tâm ngắm trỏ trúng
+ 24. [PvP] Auto Click      — đánh liên tục khi vũ khí sẵn sàng
+ 25. [PvP] Aimbot Player   — chỉ nhắm NGƯỜI CHƠI
+ 26. [PvP] Tự động Totem   — hết totem tay phụ là cầm lại
+ 27. [PvP] Tự động Crystal — SERVER: cầm crystal ngắm obsidian = đặt;
+                             crystal trong tầm = đánh nổ
+ 28. [PvP] Tự động nhảy    — combo crit với Aimbot/Kill Aura
+ 29. [Di chuyen] Bay       — bay kiểu creative (double-jump)
+ 30. [Di chuyen] Sprint    — tự sprint khi di chuyển
+ 31. [Di chuyen] Chong nga — hết dame rơi (world của bạn)
+ 32. [ESP] Nguoi choi      — viền sáng xuyên tường, THẤY CẢ TÀNG HÌNH
+ 33. [ESP] Mob             — viền sáng xuyên tường cho mob
+ 34. [The gioi] X-ray      — quét quặng thật (16 ô)
+ 35. [The gioi] Tu dong dao— tự đi tới + đào quặng; tắt là dừng
+ 36. [HUD] Danh sách đang bật ở góc phải màn hình
+
+### 37. Hitbox người chơi: bấm đổi x1 → x1.5 → x2 → x3
+ (cơ chế entity_size của game; world bạn/LAN đánh là trúng; server giúp nhắm)
+
+### 38-43. ESP Block ON/OFF từng loại (quét 24 ô, kết quả ở dòng 45)
+ Rương, Rương Ender, Shulker, Thùng, Lò nung, Spawner
+
+### 44-49. Tiện ích
+ 44. Chọn quặng (Kim cương/Netherite/Vàng/Sắt/Redstone/Lapis/Ngọc lục/Đồng/Than)
+ 45. Vị trí quặng (bấm = quét ngay)
+ 46. Vị trí block (kết quả ESP block)
+ 47. Seed của world (hiện sẵn trên dòng)
+ 48. >> Tắt hết các nút
+ 49. >> Bật lại hiệu ứng đã chọn
+
+## ĐÃ RÀ SOÁT TOÀN DIỆN (v1.5)
+ * Mọi hàm/trường của game mà mod dùng đã đối chiếu với mã nguồn thật.
+ * Sửa lỗi label: trạng thái và label đọc từ MỘT nguồn duy nhất.
+ * Sửa hiệu năng: ESP block quét 1 lần thay vì 6 lần; quét không cấp phát
+   chuỗi (mượt trên điện thoại).
+ * Aimbot chuyển sang ngắm mượt (giảm bị anti-cheat bắt).
+
+## GIỚI HẠN THẬT (đọc kỹ)
+ * Menu nổi kiểu ClickGUI của Meteor: bề mặt mod của Starling không có móc
+   màn hình tương tác riêng — chưa làm được; menu nằm ở Options > Mods.
+ * Tên/máu trên đầu người chơi: không có móc vẽ chữ 3D — ESP dùng viền
+   sáng xuyên tường thay thế.
+ * Chống ban 100%: không tồn tại (anti-cheat ở server). Mod đã làm giảm
+   dấu vết: aim mượt, đòn đủ nạp, gói tin chuẩn vanilla.
+ * Trên server: hiệu ứng là phía client (nhìn sáng thấy thật; chạy nhanh có
+   thể bị kéo giật); Totem cần totem ở 9 ô hotbar; X-ray chỉ thấy block
+   server đã gửi (anti-xray giấu thì không cách nào thấy).
+ * Nhãn tiếng Việt không dấu vì font của game.
