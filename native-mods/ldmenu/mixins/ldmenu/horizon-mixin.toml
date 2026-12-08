@@ -1,0 +1,69 @@
+[mod]
+id = "ldmenu"
+version = "1.0.0"
+# LD Menu by Ly Dung: a utility panel in Options > Mods, in the style of
+# Meteor Client's modules, written for Starling/Horizon's native-mods surface.
+# No pin: Starling's mod build sets the commit it builds on.
+
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "ldmenu"
+source = "runtime.rs"
+
+[[module]]
+id = "native"
+file = "crates/horizon-client/src/game.rs"
+name = "ldmenu_native"
+source = "native.rs"
+
+# Effect give/clear on the world's own player lives in the potions module
+# (pub(super) there), so the effect adapter is injected beside it.
+[[module]]
+id = "apply"
+file = "crates/horizon-client/src/game/items/potions.rs"
+name = "ldmenu_apply"
+source = "apply.rs"
+
+# Hook points: the row in Options > Mods, its settings page, and its clicks.
+[[injection]]
+id = "list"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_mods"
+helper = "list.rs"
+bindings = [
+  { name = "mods", ty = "&mut Vec<crate::game::native_hooks::NativeMod>", value = "&mut *mods" },
+]
+
+[[injection]]
+id = "settings"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings"
+helper = "settings.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "buttons", ty = "&mut Vec<String>", value = "&mut *buttons" },
+]
+
+[[injection]]
+id = "click"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings_click"
+helper = "click.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "button", ty = "usize", value = "button" },
+]
+
+# Not a hook point: the aimbot and the death-proof effect re-apply run every
+# tick, like Meteor's module ticks.
+[[injection]]
+id = "tick"
+kind = "HEAD"
+target = "horizon_client::game::Game<'_>::tick"
+helper = "tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]

@@ -1,0 +1,32 @@
+# LD MENU v1.0 — mod tích hợp cho LD Launcher (Starling/Horizon)
+# Tác giả: Lý Dũng — mod native Rust, không phải Java/Fabric.
+
+## MỞ MENU
+Vào world → Options → Mods → "LD Menu 1.0.0" → bấm các nút để BẬT/TẮT.
+
+## 21 NÚT TRONG MENU
+17 hiệu ứng (tự bật lại sau khi chết — không cần làm gì):
+  1. Night Vision      — sáng trong tối (thay fullbright)
+  2. Speed II          — chạy nhanh
+  3. Haste II          — đào nhanh
+  4. Jump Boost II     — nhảy cao
+  5. Strength II       — đánh mạnh
+  6. Regeneration II   — hồi máu
+  7. Resistance II     — giảm sát thương
+  8. Fire Resistance   — chống lửa
+  9. Water Breathing   — thở dưới nước
+ 10. Conduit Power     — sức mạnh dưới nước
+ 11. Dolphin's Grace   — bơi nhanh
+ 12. Slow Falling      — rơi chậm
+ 13. Invisibility      — tàng hình
+ 14. Absorption II     — máu vàng
+ 15. Health Boost II   — thêm tim
+ 16. Saturation        — không đói
+ 17. Luck              — may mắn
+18. Aimbot             — tự xoay tầm nhìn vào sinh vật gần nhất (20 ô)
+19. >> Xem seed        — hiện seed của world lên thanh action bar
+20. >> Tắt hết hiệu ứng
+21. >> Bật lại các hiệu ứng đang chọn
+
+Lưu ý: chỉ tác dụng ở world CỦA BẠN (singleplayer / bạn làm chủ LAN).
+Server online không cho phép — đó là luật của mọi client, không phải lỗi.
