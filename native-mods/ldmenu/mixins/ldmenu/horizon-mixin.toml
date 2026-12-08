@@ -1,6 +1,6 @@
 [mod]
 id = "ldmenu"
-version = "1.6.0"
+version = "1.4.0"
 # LD Menu by Ly Dung: a utility panel in Options > Mods, in the style of
 # Meteor Client's modules, written for Starling/Horizon's native-mods surface.
 # No pin: Starling's mod build sets the commit it builds on.
