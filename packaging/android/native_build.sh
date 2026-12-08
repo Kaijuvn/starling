@@ -17,7 +17,9 @@
 # ABI selects the Android architecture (default arm64-v8a); VARIANT can be --preview or --dev.
 set -euo pipefail
 
-MIXINS_GIT=https://github.com/horizon-rust/horizon-mixins
+# The upstream horizon-rust/horizon-mixins repository is gone from GitHub; this is a
+# byte-identical mirror of it (MIT), checked against a second mirror (WahhaWood/horizon-mixins).
+MIXINS_GIT=https://github.com/razecrs/horizon-mixins
 # Horizon's launcher's (launcher/src/native_mods.rs, MIXINS_REV).
 MIXINS_REV=5a64af938ec86b00d53d16a408aabc0038fb3e57
 
