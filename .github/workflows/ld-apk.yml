@@ -43,6 +43,13 @@ jobs:
           else
             echo "::warning::No LD_KEYSTORE_BASE64 secret: throwaway key — uninstall the old LD Launcher before installing this APK."
           fi
+      # Nho thu muc build native lai: lan chay sau chi bien dich lai phan thay doi
+      # (vai phut thay vi nua gio).
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/starling-native
+          key: ld-native-${{ github.sha }}
+          restore-keys: ld-native-
       # LD Menu (native-mods/ldmenu) is mixed into the game source and built with it
       # (docs/starling-native-mods.md): native_build.sh makes the whole APK.
       - name: Build the APK with LD Menu
