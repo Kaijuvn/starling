@@ -1,0 +1,76 @@
+name: LD 0.9.1 - APK thu nghiem
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Lay mod tu fork
+        uses: actions/checkout@v4
+        with:
+          path: fork
+      - name: Lay Starling 0.9.1 chinh thuc
+        uses: actions/checkout@v4
+        with:
+          repository: starling-client/starling
+          ref: 8eb271b31629aa7941618596b70ca93fc576fcb5
+          path: starling091
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Cai Android NDK va cong cu
+        shell: bash
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;35.0.0" "platforms;android-36" "ndk;28.2.13676358" > /dev/null
+      - name: Cai Rust va cargo-ndk
+        working-directory: starling091
+        run: |
+          bash tools/ci/rustup_install.sh --profile minimal --component rust-src --target aarch64-linux-android
+          cargo install cargo-ndk --version 3.5.4 --locked
+      - name: Chuan bi mod cu cho Sunrise (thu nghiem)
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f fork/native-mods/ldmenu/mixins/ldmenu/horizon-mixin.toml
+          mkdir -p "$RUNNER_TEMP/mods"
+          cp -a fork/native-mods/ldmenu/mixins/ldmenu "$RUNNER_TEMP/mods/ldmenu"
+          python3 - <<'PY'
+          import pathlib, os
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'mods/ldmenu'
+          for p in root.rglob('*'):
+              if p.is_file() and p.suffix in ('.rs','.toml'):
+                  s=p.read_text()
+                  s=s.replace('crates/horizon-client/', 'crates/sunrise-client/')
+                  s=s.replace('horizon_client::', 'sunrise_client::')
+                  p.write_text(s)
+          script=pathlib.Path('starling091/packaging/android/native_build.sh')
+          s=script.read_text()
+          old='MIXINS_GIT=https://github.com/horizon-rust/horizon-mixins'
+          if old not in s:
+              raise SystemExit('Khong tim thay URL mixins de doi sang mirror')
+          script.write_text(s.replace(old,'MIXINS_GIT=https://github.com/razecrs/horizon-mixins',1))
+          print('DA CHUAN BI — viec doi ten chua dam bao tuong thich.')
+          PY
+      - name: Build thu APK Starling 0.9.1 voi LD Menu cu (co the bao loi)
+        working-directory: starling091
+        env:
+          PROFILE: fast
+          ABI: arm64-v8a
+        run: |
+          bash packaging/android/native_build.sh . "$RUNNER_TEMP/ld091-out" "$RUNNER_TEMP/mods/ldmenu"
+      - name: Tai APK neu build thanh cong
+        uses: actions/upload-artifact@v4
+        with:
+          name: LD-091-APK-thu-nghiem
+          path: |
+            ${{ runner.temp }}/ld091-out/*.apk
+            ${{ runner.temp }}/ld091-out/libsunrise_android.so
+            ${{ runner.temp }}/ld091-out/build.json
+          if-no-files-found: error
