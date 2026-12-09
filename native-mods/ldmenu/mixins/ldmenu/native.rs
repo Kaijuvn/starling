@@ -672,7 +672,7 @@ impl Game<'_> {
             esp_apply(self);
             hitbox_apply(self);
         }
-        if on(special_slot(m::SP_TOTEM)) && ticks % 10 == 0 {
+        if on(special_slot(m::SP_TOTEM)) {
             auto_totem(self);
         }
         // Aiming first, so Kill Aura's strike hits what the aim found. Its
