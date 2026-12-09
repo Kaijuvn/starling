@@ -647,6 +647,22 @@ impl Game<'_> {
         }
     }
 
+    /// Experimental: outline the nearest selected ore already found by the scan.
+    pub(crate) fn ldmenu_xray_outline(&self, draw: &mut horizon_client::world_geometry::WorldGeometry) {
+        if !on(special_slot(m::SP_XRAY)) { return; }
+        let Some([x, y, z]) = found() else { return; };
+        let (x, y, z) = (x as f64, y as f64, z as f64);
+        let p = [
+            [x,y,z], [x+1.0,y,z], [x+1.0,y,z+1.0], [x,y,z+1.0],
+            [x,y+1.0,z], [x+1.0,y+1.0,z], [x+1.0,y+1.0,z+1.0], [x,y+1.0,z+1.0],
+        ];
+        let edges = [(0,1),(1,2),(2,3),(3,0),(4,5),(5,6),(6,7),(7,4),(0,4),(1,5),(2,6),(3,7)];
+        let lines: Vec<_> = edges.into_iter().map(|(a,b)|
+            mod_api::WorldLine::new(p[a], p[b], 0xff55ffff, 2.0, mod_api::WorldDepth::ThroughWalls)
+        ).collect();
+        let _ = draw.lines(&lines);
+    }
+
     /// The mods menu's one tick: effects, then the modules.
     pub fn ldmenu_tick(&mut self) {
         if self.player.is_none() {

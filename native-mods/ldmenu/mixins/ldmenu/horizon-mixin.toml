@@ -105,3 +105,15 @@ bindings = [
   { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
   { name = "batch", ty = "HudBatch", value = "$value" },
 ]
+
+# Experimental: draw a box around the nearest selected ore after the world.
+[[injection]]
+id = "xray_render"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_render_level_stage"
+helper = "xray_render.rs"
+bindings = [
+  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
+  { name = "stage", ty = "mod_api::RenderLevelStage", value = "stage" },
+  { name = "draw", ty = "&mut horizon_client::world_geometry::WorldGeometry", value = "&mut *draw" },
+]
